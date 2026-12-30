@@ -1,0 +1,31 @@
+name: Build CS2 ESP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'esp.cpp'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile
+        shell: cmd
+        run: cl /EHsc /O2 /std:c++17 esp.cpp /Fe:cs2_esp.exe /SUBSYSTEM:WINDOWS /link user32.lib gdi32.lib
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs2_esp
+          path: cs2_esp.exe
+          retention-days: 7
